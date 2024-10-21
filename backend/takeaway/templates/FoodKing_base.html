@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>
+        {% block title%}
+
+        {% endblock %}
+    </title>
+    <meta charset="UTF-8">
+</head>
+
+<body>
+    <h1>Welcome to Food King</h1>
+    <a href="{{ url_for('fk_menu')}}">Check out Menu</a>
+    {% block content%}
+
+    {% endblock %}
+</body>
+
+</html>

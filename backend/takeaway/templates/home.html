@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}
+Home page
+{% endblock %}
+
+{% block content %}
+Choose an eatery to order from :
+<ul>
+    <li><a href="{{ url_for('fk_home_page')}}">FoodKing</a></li>
+    <li>SubSpot</li>
+    <li>IceNSpice</li>
+</ul>
+{% endblock %}
