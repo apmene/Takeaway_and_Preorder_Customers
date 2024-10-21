@@ -1,0 +1,4 @@
+for setup in codespaces : 
+1) pip install flask
+2) pip install Flask-PyMongo
+3) 
