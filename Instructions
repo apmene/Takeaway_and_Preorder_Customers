@@ -1,6 +1,8 @@
 for setup in codespaces : 
-1) pip install flask
-2) pip install Flask-PyMongo
+pip install Flask
+pip install Flask-WTF
+pip install WTForms
+pip install email-validator
+pip install Flask-PyMongo
+pip install Werkzeug
 
-for react setup : 
-1) 
