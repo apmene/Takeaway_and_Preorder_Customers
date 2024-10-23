@@ -43,7 +43,7 @@ def register_page():
 
 @app.route('/register/success')
 def success_page():
-    return 'Registration Succesful'
+    return render_template('success.html')
 
 @app.route('/register/failure')
 def failure_page():
