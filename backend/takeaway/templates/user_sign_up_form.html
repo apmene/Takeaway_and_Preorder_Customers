@@ -1,0 +1,31 @@
+{% extends 'base.html'%}
+
+{% block title%}
+sign up page
+{% endblock%}
+
+{% block content%}
+
+<body>
+    <h1>Sign Up</h1>
+    <div class="container">
+        <form method='POST'>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.username.label }}<br>
+                {{ form.username(placeholder="Username", size = 32)}}
+            </p>
+            <p>
+                {{ form.bits_id.label }}<br>
+                {{ form.email(placeholder="BITS ID", size = 32)}}
+            </p>
+            <p>
+                {{ form.password.label }}<br>
+                {{ form.password(placeholder="Password", size = 32)}}
+            </p>
+
+            <p> {{form.submit()}} </p>
+        </form>
+    </div>
+</body>
+{% endblock%}
