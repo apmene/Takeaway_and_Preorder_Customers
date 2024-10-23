@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>
+        {% block title %}
+
+        {% endblock %}
+    </title>
+</head>
+
+<body>
+    <header>
+        <h1>Welcome to Takeaway and Preorder!</h1>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('register_page') }}">Sign Up</a></li>
+                <li>Sign In</li>
+            </ul>
+        </nav>
+    </header>
+    {% block content %}
+
+    {% endblock %}
+
+
+</body>
+
+</html>
