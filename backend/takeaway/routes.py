@@ -30,7 +30,7 @@ def register_page():
     form = RegisterForm()
     if form.validate_on_submit():
         #print('Form validated!')
-        user = User(username = form.username.data,bits_id= form.bits_id.data,password = form.password1.data)
+        user = User(name = form.name.data, phone_number = form.phone_number.data,bits_id= form.bits_id.data, username = form.username.data,password = form.password1.data)
         user.save_to_database()
         return redirect(url_for('success_page'))
     else:
