@@ -1,0 +1,29 @@
+{% extends 'form_base.html'%}
+
+{% block title%}
+user login page
+{% endblock%}
+
+{% block content%}
+
+<body>
+    <h1>Sign In</h1>
+    <div class="container">
+        <form method='POST'>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.username.label }}<br>
+                {{ form.username(placeholder="Enter your Username", size = 32)}}
+            </p>
+            <p>
+                {{ form.password.label }}<br>
+                {{ form.password(placeholder="Enter your Password", size = 32)}}
+            </p>
+            <div>
+                <h3>Don't have an account yet?<a href="{{url_for('register_page')}}">Register here</a></h3>
+            </div>
+            <p> {{form.submit()}} </p>
+        </form>
+    </div>
+</body>
+{% endblock%}

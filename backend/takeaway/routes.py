@@ -1,7 +1,8 @@
 from takeaway import app
-from flask import render_template, send_from_directory, redirect, url_for, request
-from takeaway.forms import RegisterForm
+from flask import render_template,redirect, url_for, request, flash
+from takeaway.forms import RegisterForm, LoginForm
 from takeaway.models import User
+from flask_login import login_user
 
 @app.route('/takeaway')
 def start_page():
@@ -29,22 +30,33 @@ def first_page():
 def register_page():
     form = RegisterForm()
     if form.validate_on_submit():
-        #print('Form validated!')
         user = User(name = form.name.data, phone_number = form.phone_number.data,bits_id= form.bits_id.data, username = form.username.data,password = form.password1.data)
         user.save_to_database()
-        return redirect(url_for('success_page'))
-    else:
-        if request.method == 'POST':
-            #print('Form validation failed')
-            #print(form.errors)
-            return redirect(url_for('failure_page'))
+        flash(f'You are succesfully logged in as : {user.username}', category = 'success')
+        return redirect(url_for('start_page'))
+    if form.errors !={}:
+        for field, errors in form.errors.items():
+            for error in errors:
+                flash(f"Error in {field}: {error}", category='error')
+
+        #for err_msg in form.errors.values():
+            #flash(f'{err_msg}', category = "danger")
     return render_template('user_sign_up_form.html', form = form)
 
 
-@app.route('/register/success')
-def success_page():
-    return render_template('success.html')
-
-@app.route('/register/failure')
-def failure_page():
-    return 'Registration Unsuccesful'
+@app.route('/login', methods=['GET','POST'])
+def login_page():
+    form = LoginForm()
+    if form.validate_on_submit():
+        attempted_user = User.find_by_username(username = form.username.data)
+        if attempted_user:
+            if attempted_user.check_password_correction(attempted_password = form.password.data):
+                login_user(attempted_user)
+                flash(f'You are succesfully logged in as : {attempted_user.username}', category = 'success')
+                return redirect(url_for('start_page'))
+            else:
+                flash('Username and password do not match! Please try again.', category = 'error')
+        else:
+            flash('User not found', category='error')
+    return render_template('user_login_form.html', form = form)
+    

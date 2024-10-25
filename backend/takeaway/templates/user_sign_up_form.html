@@ -1,4 +1,4 @@
-{% extends 'base.html'%}
+{% extends 'form_base.html'%}
 
 {% block title%}
 sign up page
@@ -39,7 +39,11 @@ sign up page
                 {{ form.password2.label }}<br>
                 {{ form.password2(placeholder="Confirm your Password", size = 32)}}
             </p>
-            
+
+            <div>
+                <h3>Already have an account?<a href="{{url_for('login_page')}}">Login</a></h3>
+            </div>
+
             <p> {{form.submit()}} </p>
         </form>
     </div>
