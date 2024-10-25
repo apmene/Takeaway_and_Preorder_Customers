@@ -5,4 +5,5 @@ pip install WTForms
 pip install email-validator
 pip install Flask-PyMongo
 pip install Werkzeug
-
+pip install flask_login
+pip install Flask-Bcrypt
