@@ -4,15 +4,10 @@ from takeaway.forms import RegisterForm, LoginForm
 from takeaway.models import User
 from flask_login import login_user
 
-@app.route('/takeaway')
-def start_page():
-    return render_template("derived.html") 
-
 @app.route('/takeaway/home')
 def home_page():
     return render_template("home.html")  
- 
- 
+
 @app.route('/takeaway/FoodKing/home')
 def fk_home_page():
     return render_template("FoodKing_base.html")
@@ -33,7 +28,7 @@ def register_page():
         user = User(name = form.name.data, phone_number = form.phone_number.data,bits_id= form.bits_id.data, username = form.username.data,password = form.password1.data)
         user.save_to_database()
         flash(f'You are succesfully logged in as : {user.username}', category = 'success')
-        return redirect(url_for('start_page'))
+        return redirect(url_for('home_page'))
     if form.errors !={}:
         for field, errors in form.errors.items():
             for error in errors:
@@ -53,7 +48,7 @@ def login_page():
             if attempted_user.check_password_correction(attempted_password = form.password.data):
                 login_user(attempted_user)
                 flash(f'You are succesfully logged in as : {attempted_user.username}', category = 'success')
-                return redirect(url_for('start_page'))
+                return redirect(url_for('home_page'))
             else:
                 flash('Username and password do not match! Please try again.', category = 'error')
         else:
