@@ -26,3 +26,10 @@ cd backend
 python run.py
 You should see a message that the server is running. Follow the link provided in the terminal (usually http://127.0.0.1:5000) to view the app in the browser.
 
+
+MongoDB setup instructions : 
+For backend contributors especially :
+1)Download and setup MongoDB compass : https://youtu.be/gDOKSgqM-bQ?si=hgapDMZ927MtpmWy (Setup video)
+2)Create a new connection and use the following connection string to connect to the MongoAtlas Cluster:
+    mongodb+srv://generaluser:takeawaygroup3oops@oops-project-group3-tak.oxke0.mongodb.net/takeaway
+    https://youtu.be/bJSj1a84I20?si=xd9SR3HREkwhOXzA (working with MongoDB compass)
