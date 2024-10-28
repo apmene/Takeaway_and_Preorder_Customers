@@ -8,25 +8,25 @@
 
         {% endblock %}
     </title>
-        <style>
-            .alert {
-                padding: 20px;
-                margin: 10px 0;
-                border-radius: 5px;
-                display: none;
-                /* Initially hide the alerts */
-            }
-        
-            .alert.success {
-                background-color: #dff0d8;
-                color: #3c763d;
-            }
-        
-            .alert.error {
-                background-color: #f2dede;
-                color: #a94442;
-            }
-        </style>
+    <style>
+        .alert {
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: none;
+            /* Initially hide the alerts */
+        }
+
+        .alert.success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+
+        .alert.error {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+    </style>
 </head>
 
 <body>
@@ -53,8 +53,8 @@
         <nav>
             <ul>
                 <li><a href="{{ url_for('home_page') }}">Home</a></li>
-                <li>About Us</a></li>
-                <li>Contact</a></li>
+                <li><a href="{{url_for('about_page')}}">About Us</a></li>
+                <li><a href="{{ url_for('profile_page')}}">My Profile</a></li>
             </ul>
         </nav>
     </header>

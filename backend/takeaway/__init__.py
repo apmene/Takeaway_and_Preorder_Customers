@@ -8,4 +8,6 @@ app.config["SECRET_KEY"] = '07a0aae147f3aa3a1dd5ddacf0562858fad33add72d6c4a98b46
 db = PyMongo(app).db
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
+login_manager.login_view = 'login_page'
+login_manager.login_message = "Please log in to access this page."
 from takeaway import routes

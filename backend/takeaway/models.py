@@ -4,18 +4,19 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from bson import ObjectId 
 from flask_login import UserMixin
 
-
 @login_manager.user_loader
 def load_user(user_id):
-    user_data = db.user.find_one({"_id": ObjectId(user_id)})
-    if user_data:
-        return User(name = user_data['name'],
+    if ObjectId.is_valid(user_id):
+        user_data = db.user.find_one({"_id": ObjectId(user_id)})
+        if user_data:
+            return User(name = user_data['name'],
                     phone_number=user_data['phone_number'],
                     bits_id=user_data['bits_id'],
                     username=user_data['username'],
                     password_hash=user_data['password'],
                     user_id = str(user_data['_id']))
     return None
+
 
 class User(UserMixin):
     def __init__(self,name,phone_number,bits_id,username,password=None,password_hash=None,user_id=None):
@@ -41,13 +42,14 @@ class User(UserMixin):
         return bcrypt.check_password_hash(self.password_hash, attempted_password)
         
     def save_to_database(self):
-        db.user.insert_one({
+        result = db.user.insert_one({
             "name" : self.name,
             "phone_number" : self.phone_number,
             "bits_id": self.bits_id,
             "username" : self.username,
             "password" : self.password_hash
         })
+        self.user_id = str(result.inserted_id) 
     
     def reset_password(self,username,new_plain_text_password):
         self.password_hash = bcrypt.generate_password_hash(new_plain_text_password)
@@ -55,7 +57,7 @@ class User(UserMixin):
             {"username" : username},
             {"$set":{"password" : self.password_hash}}
         )
-        
+
     @staticmethod
     def find_by_name(name):
         user_data = db.user.find_one({"name": name})
