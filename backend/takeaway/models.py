@@ -48,7 +48,14 @@ class User(UserMixin):
             "username" : self.username,
             "password" : self.password_hash
         })
-            
+    
+    def reset_password(self,username,new_plain_text_password):
+        self.password_hash = bcrypt.generate_password_hash(new_plain_text_password)
+        db.user.update_one(
+            {"username" : username},
+            {"$set":{"password" : self.password_hash}}
+        )
+        
     @staticmethod
     def find_by_name(name):
         user_data = db.user.find_one({"name": name})

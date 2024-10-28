@@ -1,6 +1,6 @@
 from takeaway import app
 from flask import render_template,redirect, url_for, request, flash
-from takeaway.forms import RegisterForm, LoginForm
+from takeaway.forms import RegisterForm, LoginForm, PasswordResetForm
 from takeaway.models import User
 from flask_login import login_user
 
@@ -33,9 +33,6 @@ def register_page():
         for field, errors in form.errors.items():
             for error in errors:
                 flash(f"Error in {field}: {error}", category='error')
-
-        #for err_msg in form.errors.values():
-            #flash(f'{err_msg}', category = "danger")
     return render_template('user_sign_up_form.html', form = form)
 
 
@@ -55,3 +52,19 @@ def login_page():
             flash('User not found', category='error')
     return render_template('user_login_form.html', form = form)
     
+@app.route('/passwordreset', methods = ['GET','POST'])
+def password_reset_page():
+    form = PasswordResetForm()
+    if form.validate_on_submit():
+        attempted_user = User.find_by_username(username=form.username.data)
+        if attempted_user:
+            attempted_user.reset_password(username=attempted_user.username, new_plain_text_password=form.password1.data)
+            flash('Changes Saved Succesfully!', category='success')
+            return redirect(url_for('login_page'))
+        else:
+            flash('User not found', category='error')
+    if form.errors !={}:
+        for field, errors in form.errors.items():
+            for error in errors:
+                flash(f"Error in {field}: {error}", category='error')
+    return render_template('user_password_reset_form.html', form = form)

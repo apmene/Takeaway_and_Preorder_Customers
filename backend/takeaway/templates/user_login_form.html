@@ -22,6 +22,9 @@ user login page
             <div>
                 <h3>Don't have an account yet?<a href="{{url_for('register_page')}}">Register here</a></h3>
             </div>
+            <div>
+                <h3>Forgot your password?<a href="{{url_for('password_reset_page')}}">Reset password here</a></h3>
+            </div>
             <p> {{form.submit()}} </p>
         </form>
     </div>

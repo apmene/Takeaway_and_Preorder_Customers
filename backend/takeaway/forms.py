@@ -33,4 +33,10 @@ class RegisterForm(FlaskForm):
 class LoginForm(FlaskForm):
     username = StringField(label="Username : ", validators=[Length(min=2, max=20), DataRequired()])
     password = PasswordField(label="Password : ", validators=[Length(min = 2),DataRequired()])
-    submit = SubmitField(label="Sign in")
+    submit = SubmitField(label="Sign In")
+
+class PasswordResetForm(FlaskForm):
+    username = StringField(label="Username : ", validators=[Length(min=2, max=20), DataRequired()])
+    password1 = PasswordField(label="New Password : ", validators=[Length(min = 2),DataRequired()])
+    password2 = PasswordField(label="Confirm New Password : ", validators=[EqualTo('password1'), DataRequired()])
+    submit = SubmitField(label="Save Changes")
