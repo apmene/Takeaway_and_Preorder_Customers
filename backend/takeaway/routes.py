@@ -1,8 +1,9 @@
 from takeaway import app
-from flask import render_template,redirect, url_for, request, flash, make_response
-from takeaway.forms import RegisterForm, LoginForm, PasswordResetForm
-from takeaway.models import User
+from flask import render_template,redirect, url_for, request, flash, make_response, session, jsonify
+from takeaway.forms import RegisterForm, LoginForm, PasswordResetForm, FoodKingMenuForm, CartOrderForm
+from takeaway.models import User, Item, Cart
 from flask_login import login_user, current_user, login_required, logout_user
+import json
 
 @app.route('/takeaway/home')
 @login_required
@@ -37,10 +38,40 @@ def add_header(response):
 def fk_home_page():
     return render_template("FoodKing_base.html")
 
-@app.route('/takeaway/FoodKing/Menu')
+@app.route('/takeaway/FoodKing/Menu', methods=['GET','POST'])
 @login_required
 def fk_menu():
-    return render_template("FoodKing_menu.html") 
+    form =  FoodKingMenuForm()
+    cart = Cart.from_dict(session.get('cart'))
+    oreo_shake_quantity = form.oreo_shake_quantity.data
+    masala_dosa_quantity = form.masala_dosa_quantity.data
+    onion_uttapam_quantity = form.onion_uttapam_quantity.data
+    paneer_roll_quantity = form.paneer_roll_quantity.data
+    if(oreo_shake_quantity > 0):
+        cart.add_item("Oreo Shake",oreo_shake_quantity)
+        session['cart'] = cart.to_dict() 
+    else:
+        cart.remove_item(item = Item(name='Oreo Shake'))
+        session['cart'] = cart.to_dict()
+    if(masala_dosa_quantity > 0):
+        cart.add_item("Masala Dosa",masala_dosa_quantity)
+    else:
+        cart.remove_item(item = Item(name='Masala Dosa'))
+        session['cart'] = cart.to_dict() 
+    if(onion_uttapam_quantity > 0):
+        cart.add_item("Onion Uttapam",onion_uttapam_quantity)
+        session['cart'] = cart.to_dict() 
+    else:
+        cart.remove_item(item = Item(name='Onion Uttapam'))
+        session['cart'] = cart.to_dict()
+    if(paneer_roll_quantity > 0):
+        cart.add_item("Paneer Roll",paneer_roll_quantity)
+        session['cart'] = cart.to_dict()
+    else:
+        cart.remove_item(item = Item(name='Paneer Roll'))
+        session['cart'] = cart.to_dict()
+    flash("Item added to cart!", category="success")
+    return render_template("FoodKing_menu.html", form = form) 
 
 
 @app.route('/')
@@ -72,11 +103,14 @@ def login_page():
             if attempted_user.check_password_correction(attempted_password = form.password.data):
                 login_user(attempted_user)
                 flash(f'You are succesfully logged in as : {attempted_user.username}', category = 'success')
+                cart = Cart()
+                session['cart']=cart.to_dict()
                 return redirect(url_for('home_page'))
             else:
                 flash('Username and password do not match! Please try again.', category = 'error')
         else:
             flash('User not found', category='error')
+    print("In Route login to display form")
     return render_template('user_login_form.html', form = form)
     
 
@@ -96,3 +130,26 @@ def password_reset_page():
             for error in errors:
                 flash(f"Error in {field}: {error}", category='error')
     return render_template('user_password_reset_form.html', form = form)
+
+
+
+#routes for cart operations
+@app.route('/takeaway/viewcart', methods=['GET','POST'])
+@login_required
+def view_cart_page():
+    cart_data = session.get('cart')
+    cart = Cart.from_dict(cart_data)
+    if cart.grand_total == 0:
+        return '<h1>The cart is as empty as your stomach, have something!</h1>'
+    form = CartOrderForm()
+    if request.method == 'POST':
+        cart.mode_of_payment = form.mode_of_payment.data
+        cart.save_to_database()
+        return redirect(url_for('end_page'))
+    if request.method == 'GET':
+        return render_template('view_cart.html', cart = cart, form = form)
+
+@app.route('/takeaway/orderconfirmed')
+@login_required
+def end_page():
+    return render_template('end_page.html')

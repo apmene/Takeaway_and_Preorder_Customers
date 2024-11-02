@@ -2,7 +2,7 @@ from flask_pymongo import PyMongo
 from . import db, bcrypt, login_manager
 from werkzeug.security import generate_password_hash, check_password_hash
 from bson import ObjectId 
-from flask_login import UserMixin
+from flask_login import UserMixin, current_user
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -90,4 +90,86 @@ class User(UserMixin):
         else:
             return None
     
+class Item():
+    def __init__(self,name=None,eatery=None,item_id=None,description=None,unit_price=None):
+        self.name = name;
+        self.eatery = eatery;
+        self.item_id = item_id;
+        self.description = description;
+        self.unit_price = unit_price;
     
+    def total_price(self,quantity):
+        return self.unit_price*quantity;
+
+class Cart():
+    def __init__(self):
+        self.items = {};
+        self.grand_total = 0
+        self.mode_of_payment = None
+
+    def add_item(self,item_name,quantity=1):
+        item_data = db.item.find_one({"name" : item_name})
+        if item_data:
+            item = Item(name = item_data['name'],
+                        eatery=item_data['eatery'],
+                        item_id=item_data['item_id'],
+                        description=item_data['description'], 
+                        unit_price=item_data['unit_price'])
+            if item in self.items:
+                self.items[item] += quantity;
+            else :
+                self.items[item] = quantity;
+        self.calculate_total_price()
+
+    def remove_item(self,item):
+        #print('suiiii')
+        if item in self.items:
+            print(f'deleting {item.name}')
+            del self.items[item]   
+
+    def clear_cart(self):
+        self.items.clear()
+
+    def calculate_total_price(self):
+        self.grand_total = sum(item.total_price(quantity=quantity) for item, quantity in self.items.items())
+        return self.grand_total
+
+    def show_cart(self):
+        for item, quantity in self.items.items(): 
+            print(f'Item : {item.name}, Quantity : {quantity}, Price : {item.unit_price}, Total Price : {item.total_price(quantity = quantity)}')
+        print(f'Grand Total : {self.total_price()}')
+
+    def to_dict(self):
+        return {
+            'items': {item.item_id: {'quantity': quantity, 'item': {
+                'name': item.name,
+                'eatery': item.eatery,
+                'item_id': item.item_id,
+                'description': item.description,
+                'unit_price': item.unit_price
+            }} for item, quantity in self.items.items()}
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        cart = cls()
+        for item_id, item_data in data['items'].items():
+            item = Item(**item_data['item'])  # Unpack the dictionary to create an Item
+            cart.items[item] = item_data['quantity']
+        print(f'Printing for debug :')
+        for item,quantity in cart.items.items():
+            print(f'item : {item.name} : quantity : {quantity}')
+        print(cart.calculate_total_price())
+        return cart
+    
+    def items_to_dict(self):
+        for item, quantity in self.items.items():
+            
+
+    def save_to_database(self):
+        db.order.insert_one({
+            "user" : db.user.find_one({"username" : current_user.username}),
+            "item_details" : 
+            "mode_of_payment" : self.mode_of_payment,
+            "grand_total" : self.grand_total
+        })
