@@ -1,68 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'flash_base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>
-        {% block title %}
+{% block title %}
+base page
+{% endblock %}
 
-        {% endblock %}
-    </title>
-    <style>
-        .alert {
-            padding: 20px;
-            margin: 10px 0;
-            border-radius: 5px;
-            display: none;
-            /* Initially hide the alerts */
-        }
+{% block content %}
+<header>
+    <h1>Welcome to Takeaway and Preorder!</h1>
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home_page') }}">Home</a></li>
+            <li><a href="{{url_for('about_page')}}">About Us</a></li>
+            <li><a href="{{ url_for('profile_page')}}">My Profile</a></li>
+        </ul>
+    </nav>
+</header>
+{% block eatery_list %}
 
-        .alert.success {
-            background-color: #dff0d8;
-            color: #3c763d;
-        }
-
-        .alert.error {
-            background-color: #f2dede;
-            color: #a94442;
-        }
-    </style>
-</head>
-
-<body>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-    <div class="alert {{ category }}">{{ message }}</div>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
-
-    <script>
-        // Show all flash messages and set a timeout to hide them
-        document.querySelectorAll('.alert').forEach(function (alert) {
-            alert.style.display = 'block';
-            setTimeout(function () {
-                alert.style.display = 'none';
-            }, 3000); // Change 3000 to the desired time in milliseconds
-        });
-    </script>
-
-    <header>
-        <h1>Welcome to Takeaway and Preorder!</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url_for('home_page') }}">Home</a></li>
-                <li><a href="{{url_for('about_page')}}">About Us</a></li>
-                <li><a href="{{ url_for('profile_page')}}">My Profile</a></li>
-            </ul>
-        </nav>
-    </header>
-    {% block content %}
-
-    {% endblock %}
-
-
-</body>
-
-</html>
+{% endblock %}
+{% endblock %}

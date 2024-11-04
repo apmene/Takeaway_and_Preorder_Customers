@@ -3,11 +3,9 @@
 
 <head>
     <title>
-        {% block title%}
-
+        {% block title %}
         {% endblock %}
     </title>
-    <meta charset="UTF-8">
     <style>
         .alert {
             padding: 20px;
@@ -27,6 +25,7 @@
             color: #a94442;
         }
     </style>
+    <meta charset="'UTF-8">
 </head>
 
 <body>
@@ -47,12 +46,9 @@
             }, 3000); // Change 3000 to the desired time in milliseconds
         });
     </script>
+    {% block content %}
 
-    <h1>Welcome to Food King</h1>
-    <a href="{{ url_for('fk_menu')}}">Menu</a>
-    {% block content%}
-
-    {% endblock %}
+    {%endblock%}
 </body>
 
 </html>

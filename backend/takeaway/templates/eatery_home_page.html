@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>
+        {% block title%}
+
+        {% endblock %}
+    </title>
+    <meta charset="UTF-8">
+</head>
+
+<body>
+    <h1>Welcome to {{eatery.name}}!</h1>
+    <a href="{{ url_for('eatery_menu_page', eatery_name = eatery.name)}}">Menu</a>
+    <div>
+        {{eatery.description}}
+    </div>
+</body>
+
+</html>

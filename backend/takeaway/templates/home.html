@@ -3,11 +3,11 @@
 Home page
 {% endblock %}
 
-{% block content %}
+{% block eatery_list %}
 Choose an eatery to order from :
 <ul>
-    <li><a href="{{ url_for('fk_home_page')}}">FoodKing</a></li>
-    <li>SubSpot</li>
-    <li>IceNSpice</li>
+    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Food King')}}">Food King</a></li>
+    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Sub Spot')}}">Sub Spot</a></li>
+    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Ice N Spice')}}">Ice N Spice</a></li>
 </ul>
 {% endblock %}

@@ -101,28 +101,30 @@ class Item():
     def total_price(self,quantity):
         return self.unit_price*quantity;
 
+    @staticmethod
+    def find_by_eatery_name(eatery_name):
+        return list(db.item.find({"eatery" : eatery_name}))
+
 class Cart():
     def __init__(self):
         self.items = {};
         self.grand_total = 0
         self.mode_of_payment = None
 
-    def add_item(self,item_name,quantity=1):
-        item_data = db.item.find_one({"name" : item_name})
+    def add_item(self,item_data,quantity=1):
         if item_data:
-            item = Item(name = item_data['name'],
-                        eatery=item_data['eatery'],
-                        item_id=item_data['item_id'],
-                        description=item_data['description'], 
-                        unit_price=item_data['unit_price'])
+            item = Item(name = str(item_data.item_name.data._value()),
+                        eatery=str(item_data.item_eatery.data._value()),
+                        item_id=str(item_data.item_id.data._value()),
+                        description=str(item_data.item_description.data), 
+                        unit_price=float(item_data.item_price.data._value()))
             if item in self.items:
                 self.items[item] += quantity;
-            else :
+            elif quantity > 0:
                 self.items[item] = quantity;
         self.calculate_total_price()
 
     def remove_item(self,item):
-        #print('suiiii')
         if item in self.items:
             print(f'deleting {item.name}')
             del self.items[item]   
@@ -140,6 +142,7 @@ class Cart():
         print(f'Grand Total : {self.total_price()}')
 
     def to_dict(self):
+        print(f"Items in cart: {self.items}")
         return {
             'items': {item.item_id: {'quantity': quantity, 'item': {
                 'name': item.name,
@@ -162,14 +165,49 @@ class Cart():
         print(cart.calculate_total_price())
         return cart
     
-    def items_to_dict(self):
+    def items_to_list(self):
+        item_list = []
         for item, quantity in self.items.items():
-            
+            item_list.append((f'item name : {item.name}', f'item price : {item.unit_price}',f'Quantity : {quantity}',f'Total Price : {item.total_price(quantity=quantity)}'))
+        return item_list  
 
     def save_to_database(self):
+        first_item = next(iter(self.items.keys()))
+        eatery_name = first_item.eatery
         db.order.insert_one({
-            "user" : db.user.find_one({"username" : current_user.username}),
-            "item_details" : 
+            "user" : current_user.username,
+            "item_details" : self.items_to_list(),
+            "eatery_name" : eatery_name,
             "mode_of_payment" : self.mode_of_payment,
             "grand_total" : self.grand_total
         })
+
+
+class Eatery():
+    def __init__(self,name,code=None,description=None,working_hours=None,contact_details=None,home_page_pic_name=None):
+        self.name = name
+        self.code = code
+        self.description = description
+        self.working_hours = working_hours
+        self.contact_details = contact_details
+        self.home_page_pic_name = home_page_pic_name
+    
+    
+    def save_to_database(self):
+        db.eatery.insert_one({
+            "name":self.name,
+            "code":self.code,
+            "description" : self.description,
+            "working_hours" : self.working_hours,
+            "contact_details" : self.contact_details,
+            "home_page_pic_name" : self.home_page_pic_name  
+        })
+
+    @staticmethod
+    def find_by_name(name):
+        eatery_data = db.eatery.find_one({"name": name})
+        if eatery_data:
+            return Eatery(name=eatery_data['name'],code=eatery_data['code'],description= eatery_data['description'],working_hours= eatery_data['working_hours'],contact_details=eatery_data['contact_details'],home_page_pic_name = eatery_data['home_page_pic_name'])
+        else:
+            return None
+    

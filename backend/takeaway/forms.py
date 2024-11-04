@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField,PasswordField,SubmitField,IntegerField, RadioField
+from wtforms import StringField,PasswordField,SubmitField,IntegerField, RadioField, HiddenField, FieldList, FormField,FloatField
 from wtforms.validators import Length, EqualTo, DataRequired, ValidationError,NumberRange
 from takeaway.models import User
 
@@ -41,14 +41,27 @@ class PasswordResetForm(FlaskForm):
     password2 = PasswordField(label="Confirm New Password : ", validators=[EqualTo('password1'), DataRequired()])
     submit = SubmitField(label="Save Changes")
 
-class FoodKingMenuForm(FlaskForm):
-    oreo_shake_quantity = IntegerField(label="how many?",default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
-    masala_dosa_quantity = IntegerField(label="how many?",default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
-    onion_uttapam_quantity = IntegerField(label="how many?",default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
-    paneer_roll_quantity = IntegerField(label="how many?",default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
-    add_to_cart=SubmitField(label="Add to Cart")
+class ItemForm(FlaskForm):
+    item_name = StringField(label='Item Name', validators=[DataRequired()], render_kw={'readonly': True})
+    item_price = FloatField(label='item price', validators=[DataRequired()], render_kw={'readonly': True})
+    item_id = HiddenField(label='item id',validators=[DataRequired()])
+    item_description = StringField(label='item description', validators=[DataRequired()], render_kw={'readonly':True})
+    item_eatery = HiddenField(label="item eatery", validators=[DataRequired()])
+    quantity = IntegerField(label='Quantity',default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
+    add_to_cart = SubmitField(label='Add to Cart')
 
+class MenuForm(FlaskForm):
+    items = FieldList(FormField(ItemForm), min_entries=0)
 
+    def clear_items(self):
+        while len(self.items) > 0:
+            self.items.pop_entry()
+            
 class CartOrderForm(FlaskForm):
-    mode_of_payment = RadioField(label="Choose Mode of Payment : ", choices=[('1','Cash On Delivery'),('2','UPI'),('3','SWDpay')], validators=[DataRequired()])
-    submit = SubmitField(label="Place Order : ")
+    mode_of_payment=RadioField(label='Choose method of payment : ', choices=[('cash_on_delivery','Cash On Delivery'), ('debit_card','Debit Card'),('swd_pay','SWDPay'),('upi','UPI')], validators = [DataRequired()])
+    submit = SubmitField(label='Place Order')
+
+    def validate_eatery(self,cart):
+        eateries = {item.eatery for item in cart.items.keys()}
+        if len(eateries)>1:
+            raise ValidationError('Please choose all items from the same eatery!')

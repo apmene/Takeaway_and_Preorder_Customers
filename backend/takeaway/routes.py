@@ -1,9 +1,9 @@
 from takeaway import app
 from flask import render_template,redirect, url_for, request, flash, make_response, session, jsonify
-from takeaway.forms import RegisterForm, LoginForm, PasswordResetForm, FoodKingMenuForm, CartOrderForm
-from takeaway.models import User, Item, Cart
+from takeaway.forms import RegisterForm, LoginForm, PasswordResetForm, CartOrderForm,ItemForm,MenuForm
+from takeaway.models import User, Item, Cart, Eatery
 from flask_login import login_user, current_user, login_required, logout_user
-import json
+from wtforms.validators import ValidationError
 
 @app.route('/takeaway/home')
 @login_required
@@ -33,45 +33,53 @@ def add_header(response):
     response.headers['Expires'] = '0'
     return response
 
-@app.route('/takeaway/FoodKing/home')
+@app.route('/takeaway/<string:eatery_name>/home')
 @login_required
-def fk_home_page():
-    return render_template("FoodKing_base.html")
+def eatery_home_page(eatery_name):
+    eatery = Eatery.find_by_name(eatery_name) 
+    return render_template("eatery_home_page.html", eatery = eatery)
 
-@app.route('/takeaway/FoodKing/Menu', methods=['GET','POST'])
+@app.route('/takeaway/<string:eatery_name>/menu', methods=['GET','POST'])
 @login_required
-def fk_menu():
-    form =  FoodKingMenuForm()
-    cart = Cart.from_dict(session.get('cart'))
-    oreo_shake_quantity = form.oreo_shake_quantity.data
-    masala_dosa_quantity = form.masala_dosa_quantity.data
-    onion_uttapam_quantity = form.onion_uttapam_quantity.data
-    paneer_roll_quantity = form.paneer_roll_quantity.data
-    if(oreo_shake_quantity > 0):
-        cart.add_item("Oreo Shake",oreo_shake_quantity)
-        session['cart'] = cart.to_dict() 
-    else:
-        cart.remove_item(item = Item(name='Oreo Shake'))
-        session['cart'] = cart.to_dict()
-    if(masala_dosa_quantity > 0):
-        cart.add_item("Masala Dosa",masala_dosa_quantity)
-    else:
-        cart.remove_item(item = Item(name='Masala Dosa'))
-        session['cart'] = cart.to_dict() 
-    if(onion_uttapam_quantity > 0):
-        cart.add_item("Onion Uttapam",onion_uttapam_quantity)
-        session['cart'] = cart.to_dict() 
-    else:
-        cart.remove_item(item = Item(name='Onion Uttapam'))
-        session['cart'] = cart.to_dict()
-    if(paneer_roll_quantity > 0):
-        cart.add_item("Paneer Roll",paneer_roll_quantity)
-        session['cart'] = cart.to_dict()
-    else:
-        cart.remove_item(item = Item(name='Paneer Roll'))
-        session['cart'] = cart.to_dict()
-    flash("Item added to cart!", category="success")
-    return render_template("FoodKing_menu.html", form = form) 
+def eatery_menu_page(eatery_name):
+    print(request.method)
+    print(eatery_name)
+    menuform =  MenuForm()
+    menuform.clear_items()
+
+    eatery = Eatery.find_by_name(eatery_name) 
+    items_from_db = Item.find_by_eatery_name(eatery_name=eatery_name)
+    #if request.method == 'GET':
+    for item in items_from_db:
+        item_form = ItemForm()
+        item_form.item_name.data=item['name']
+        item_form.item_price.data=item['unit_price']
+        item_form.item_id.data = item['item_id']
+        item_form.item_description.data = item['description']
+        item_form.item_eatery.data = item['eatery']
+        menuform.items.append_entry(item_form)
+
+    if request.method == 'POST':
+        item_to_add_id = request.form.get("add_to_cart")
+        print(item_to_add_id)
+        if item_to_add_id:
+            index = int(item_to_add_id[-3:]) - 1
+            item_data = menuform.items[index]
+            print(item_data)
+            quantity = request.form.get(f"items-{index}-quantity")
+            if quantity:
+                quantity=int(quantity)
+                print(quantity)
+            print(type(quantity))
+            cart = Cart.from_dict(session.get('cart'))
+            cart.add_item(item_data=item_data, quantity=quantity)
+            print("added to cart")
+            session['cart'] = cart.to_dict()
+            print("added to session")
+            flash("Item added to cart!", category="success")
+            print("Done adding")
+
+    return render_template("eatery_menu_page.html", menuform = menuform, eatery = eatery) 
 
 
 @app.route('/')
@@ -86,6 +94,8 @@ def register_page():
         user.save_to_database()
         login_user(user)
         flash(f'You are succesfully logged in as : {user.username}', category = 'success')
+        cart = Cart()
+        session['cart']=cart.to_dict()
         return redirect(url_for('home_page'))
     if form.errors !={}:
         for field, errors in form.errors.items():
@@ -142,12 +152,19 @@ def view_cart_page():
     if cart.grand_total == 0:
         return '<h1>The cart is as empty as your stomach, have something!</h1>'
     form = CartOrderForm()
-    if request.method == 'POST':
+    if request.method == 'POST': 
+        try:
+            form.validate_eatery(cart)
+        except ValidationError as e:
+            flash(str(e), category="error")
+            return render_template('view_cart.html', cart=cart, form=form)
+            
         cart.mode_of_payment = form.mode_of_payment.data
         cart.save_to_database()
         return redirect(url_for('end_page'))
-    if request.method == 'GET':
-        return render_template('view_cart.html', cart = cart, form = form)
+    return render_template('view_cart.html', cart = cart, form = form)
+    
+   
 
 @app.route('/takeaway/orderconfirmed')
 @login_required

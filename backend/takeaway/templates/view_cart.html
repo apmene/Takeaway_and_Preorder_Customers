@@ -1,39 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'flash_base.html'%}
 
-<head>
-    <title>
+{% block title %}
+View Cart
+{% endblock %}
 
-    </title>
-</head>
-
-<body>
-    <form method="POST">
-        <h1 align="center">Your Cart</h1>
-        <table border="5px" cellpadding="5px" cellspacing="5px" align="center">
-            <tr>
-                <th>Item Name</th>
-                <th>Item Price</th>
-                <th>Item Quantity</th>
-                <th>Item Total Price</th>
-            </tr>
-            {% for item, quantity in cart.items.items() %}
-            <tr>
-                <td>{{item.name}}</td>
-                <td>{{item.unit_price}}</td>
-                <td>{{quantity}}</td>
-                <td>{{item.total_price(quantity=quantity)}}</td>
-            </tr>
-        </table>
+{%block content%}
+<form method="POST">
+    <h1 align="center">Your Cart</h1>
+    <table border="5px" cellpadding="5px" cellspacing="5px" align="center">
+        <tr>
+            <th>Item Name</th>
+            <th>Eatery Name</th>
+            <th>Item Price</th>
+            <th>Item Quantity</th>
+            <th>Item Total Price</th>
+        </tr>
+        {% for item, quantity in cart.items.items() %}
+        <tr>
+            <td>{{item.name}}</td>
+            <td>{{item.eatery}}</td>
+            <td>{{item.unit_price}}</td>
+            <td>{{quantity}}</td>
+            <td>{{item.total_price(quantity=quantity)}}</td>
+        </tr>
         {% endfor %}
-        <div align="center">
-            Grand Total : {{ cart.grand_total}} Rs.
-        </div>
-        {% for subfield in form.mode_of_payment %}
-        <label>{{ subfield() }} {{ subfield.label.text }}</label><br>
-        {% endfor %}
-        {{ form.submit() }}
-    </form>
-</body>
-
-</html>
+    </table>
+    <div align="center">
+        Grand Total : {{ cart.grand_total}} Rs.
+    </div>
+    {{ form.mode_of_payment.label }}<br>
+    {% for subfield in form.mode_of_payment %}
+    <label>{{ subfield() }} {{ subfield.label.text }}</label><br>
+    {% endfor %}
+    {{ form.submit() }}
+</form>
+{% endblock %}
