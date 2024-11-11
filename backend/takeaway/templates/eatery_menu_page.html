@@ -17,10 +17,10 @@
         <label for="items-{{ loop.index0 }}-item_name">Item Name:</label>
         {% if item_form.item_name.data is string %}
         <input value="{{ item_form.item_name.data }}" type="text" id="items-{{ loop.index0 }}-item_name"
-            name="items-{{ loop.index0 }}-item_name">
+            name="items-{{ loop.index0 }}-item_name" readonly>
         {% else %}
         <input value="{{ item_form.item_name.data._value() }}" type="text" id="items-{{ loop.index0 }}-item_name"
-            name="items-{{ loop.index0 }}-item_name">
+            name="items-{{ loop.index0 }}-item_name" readonly>
         {% endif %}
 
         <label for="items-{{ loop.index0 }}-item_description">Description:</label>
@@ -40,10 +40,6 @@
         <input type="text" id="items-{{ loop.index0 }}-item_price" name="items-{{ loop.index0 }}-item_price"
             value="{{ item_form.item_price.data._value() }}" readonly>
         {% endif %}
-
-        <label for="items-{{ loop.index0 }}-quantity">Quantity:</label>
-        <input type="number" id="items-{{ loop.index0 }}-quantity" name="items-{{ loop.index0 }}-quantity"
-            value="{{ item_form.quantity.data }}">
 
         {% if item_form.item_id.data is not none %}
         <button type="submit" name="add_to_cart" value="{{ item_form.item_id.data._value() }}"

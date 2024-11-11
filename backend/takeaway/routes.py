@@ -49,7 +49,7 @@ def eatery_menu_page(eatery_name):
 
     eatery = Eatery.find_by_name(eatery_name) 
     items_from_db = Item.find_by_eatery_name(eatery_name=eatery_name)
-    #if request.method == 'GET':
+    #if request.method == 'GET':    
     for item in items_from_db:
         item_form = ItemForm()
         item_form.item_name.data=item['name']
@@ -66,17 +66,12 @@ def eatery_menu_page(eatery_name):
             index = int(item_to_add_id[-3:]) - 1
             item_data = menuform.items[index]
             print(item_data)
-            quantity = request.form.get(f"items-{index}-quantity")
-            if quantity:
-                quantity=int(quantity)
-                print(quantity)
-            print(type(quantity))
+            
             cart = Cart.from_dict(session.get('cart'))
-            cart.add_item(item_data=item_data, quantity=quantity)
+            cart.add_item(item_data=item_data)
             print("added to cart")
             session['cart'] = cart.to_dict()
             print("added to session")
-            flash("Item added to cart!", category="success")
             print("Done adding")
 
     return render_template("eatery_menu_page.html", menuform = menuform, eatery = eatery) 
@@ -120,7 +115,6 @@ def login_page():
                 flash('Username and password do not match! Please try again.', category = 'error')
         else:
             flash('User not found', category='error')
-    print("In Route login to display form")
     return render_template('user_login_form.html', form = form)
     
 
@@ -149,24 +143,54 @@ def password_reset_page():
 def view_cart_page():
     cart_data = session.get('cart')
     cart = Cart.from_dict(cart_data)
-    if cart.grand_total == 0:
-        return '<h1>The cart is as empty as your stomach, have something!</h1>'
-    form = CartOrderForm()
     if request.method == 'POST': 
-        try:
-            form.validate_eatery(cart)
-        except ValidationError as e:
-            flash(str(e), category="error")
-            return render_template('view_cart.html', cart=cart, form=form)
-            
-        cart.mode_of_payment = form.mode_of_payment.data
-        cart.save_to_database()
-        return redirect(url_for('end_page'))
-    return render_template('view_cart.html', cart = cart, form = form)
-    
-   
+        if 'proceed' in request.form:
+            try:
+                cart.validate_eatery()
+            except ValidationError as e:
+                flash(str(e), category="error")
+                return render_template('view_cart.html', cart=cart)
+            session['cart']= cart.to_dict()
+            return redirect(url_for('place_order_page'))
+        elif 'remove' in request.form:
+            print('remove')
+            item_to_remove_id = request.form.get("remove")
+            item = Item.find_by_item_id(item_id = item_to_remove_id)
+            cart.remove_item(item = item)
+            flash('Item removed from cart!', category='success')
+        elif 'plus' in request.form:
+            print('plus')
+            item_to_plus_id = request.form.get("plus")
+            item = Item.find_by_item_id(item_id = item_to_plus_id)
+            cart.increment(item=item)
+        elif 'minus' in request.form:
+            print('minus')
+            item_to_minus_id = request.form.get("minus")
+            item = Item.find_by_item_id(item_id = item_to_minus_id)
+            cart.decrement(item=item)
+        session['cart']= cart.to_dict()
+    if cart.grand_total == 0:
+        return render_template('empty_cart.html')
+    return render_template('view_cart.html', cart = cart)
 
-@app.route('/takeaway/orderconfirmed')
+@app.route('/takeaway/placeorder', methods = ['GET','POST'])    
+@login_required
+def place_order_page():
+    cart_data = session.get('cart')
+    cart = Cart.from_dict(cart_data)
+    form = CartOrderForm()
+    if request.method == 'POST':
+        if 'submit' in request.form:
+            cart.mode_of_payment = form.mode_of_payment.data
+            cart.save_to_database()
+            current_user.order_history.append(cart)
+            cart.clear_cart()
+            session['cart']= cart.to_dict()
+            flash('Your Order has been placed successfully!',category="success")
+            return redirect(url_for('end_page'))
+    return render_template('place_order.html', cart = cart, form = form)
+
+@app.route('/takeaway/orderplaced')
 @login_required
 def end_page():
     return render_template('end_page.html')

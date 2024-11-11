@@ -1,8 +1,10 @@
+from flask import flash
 from flask_pymongo import PyMongo
 from . import db, bcrypt, login_manager
 from werkzeug.security import generate_password_hash, check_password_hash
 from bson import ObjectId 
 from flask_login import UserMixin, current_user
+from wtforms import ValidationError
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -26,6 +28,7 @@ class User(UserMixin):
         self.username = username
         self.password_hash = password_hash or bcrypt.generate_password_hash(password) 
         self.user_id = user_id
+        self.order_history = []
 
     def get_id(self):
         return str(self.user_id)
@@ -34,9 +37,7 @@ class User(UserMixin):
     def password(self):
         raise AttributeError('Password is not readable')
     
-    #@password.setter
-    #def password(self, plain_text_password):
-        #self.password_hash = bcrypt.generate_password_hash(plain_text_password).decode('utf-8')
+
 
     def check_password_correction(self,attempted_password):
         return bcrypt.check_password_hash(self.password_hash, attempted_password)
@@ -92,14 +93,31 @@ class User(UserMixin):
     
 class Item():
     def __init__(self,name=None,eatery=None,item_id=None,description=None,unit_price=None):
-        self.name = name;
-        self.eatery = eatery;
-        self.item_id = item_id;
-        self.description = description;
-        self.unit_price = unit_price;
+        self.name = name
+        self.eatery = eatery
+        self.item_id = item_id
+        self.description = description
+        self.unit_price = unit_price
+    
+    #for deletion from the cart to work
+    def __hash__(self):
+        # Define a hash based on unique attributes (e.g., item_id)
+        return hash(self.item_id)
+
+    def __eq__(self, other):
+        # Equality check for item comparison
+        return isinstance(other, Item) and self.item_id == other.item_id
     
     def total_price(self,quantity):
-        return self.unit_price*quantity;
+        return self.unit_price*quantity
+
+    @staticmethod
+    def find_by_item_id(item_id):
+        item_data = db.item.find_one({"item_id": item_id})
+        if item_data:
+            return Item(name=item_data['name'],eatery = item_data['eatery'],item_id = item_data['item_id'],description = item_data['description'], unit_price=item_data['unit_price'])
+        else:
+            return None        
 
     @staticmethod
     def find_by_eatery_name(eatery_name):
@@ -118,19 +136,33 @@ class Cart():
                         item_id=str(item_data.item_id.data._value()),
                         description=str(item_data.item_description.data), 
                         unit_price=float(item_data.item_price.data._value()))
-            if item in self.items:
-                self.items[item] += quantity;
-            elif quantity > 0:
-                self.items[item] = quantity;
+            if item not in self.items:
+                self.items[item] = quantity
+                flash("Item added to cart!", category="success")
+            else :
+                flash('Item is already in the cart!', category="success")
         self.calculate_total_price()
 
     def remove_item(self,item):
-        if item in self.items:
-            print(f'deleting {item.name}')
-            del self.items[item]   
+        print(f'deleting {item.name}')
+        del self.items[item]
+        self.calculate_total_price()
 
     def clear_cart(self):
         self.items.clear()
+        self.calculate_total_price()
+    
+    def increment(self,item):
+        self.items[item]+=1
+        self.calculate_total_price()
+
+    def decrement(self,item):
+        if self.items[item] == 1:
+            self.remove_item(item = item)
+            flash('Item removed from cart!', category='success')
+        else : 
+            self.items[item] -= 1
+        self.calculate_total_price()
 
     def calculate_total_price(self):
         self.grand_total = sum(item.total_price(quantity=quantity) for item, quantity in self.items.items())
@@ -175,13 +207,18 @@ class Cart():
         first_item = next(iter(self.items.keys()))
         eatery_name = first_item.eatery
         db.order.insert_one({
-            "user" : current_user.username,
+            "user" : current_user.name,
+            "contact_details" : current_user.phone_number,
             "item_details" : self.items_to_list(),
             "eatery_name" : eatery_name,
             "mode_of_payment" : self.mode_of_payment,
             "grand_total" : self.grand_total
         })
 
+    def validate_eatery(self):
+        eateries = {item.eatery for item in self.items.keys()}
+        if len(eateries)>1:
+            raise ValidationError('Please choose all items from the same eatery!')
 
 class Eatery():
     def __init__(self,name,code=None,description=None,working_hours=None,contact_details=None,home_page_pic_name=None):

@@ -47,8 +47,6 @@ class ItemForm(FlaskForm):
     item_id = HiddenField(label='item id',validators=[DataRequired()])
     item_description = StringField(label='item description', validators=[DataRequired()], render_kw={'readonly':True})
     item_eatery = HiddenField(label="item eatery", validators=[DataRequired()])
-    quantity = IntegerField(label='Quantity',default = 0,validators=[NumberRange(min=0, max=10, message="Value must be between 0 and 10.")])
-    add_to_cart = SubmitField(label='Add to Cart')
 
 class MenuForm(FlaskForm):
     items = FieldList(FormField(ItemForm), min_entries=0)
@@ -58,10 +56,8 @@ class MenuForm(FlaskForm):
             self.items.pop_entry()
             
 class CartOrderForm(FlaskForm):
-    mode_of_payment=RadioField(label='Choose method of payment : ', choices=[('cash_on_delivery','Cash On Delivery'), ('debit_card','Debit Card'),('swd_pay','SWDPay'),('upi','UPI')], validators = [DataRequired()])
+    mode_of_payment=RadioField(label='Choose method of payment : ', choices=[('cash','Cash'), ('debit_card','Debit Card'),('swd_pay','SWDPay'),('upi','UPI')], validators = [DataRequired()])
     submit = SubmitField(label='Place Order')
+    back_to_cart = SubmitField(label='Back to Cart')
 
-    def validate_eatery(self,cart):
-        eateries = {item.eatery for item in cart.items.keys()}
-        if len(eateries)>1:
-            raise ValidationError('Please choose all items from the same eatery!')
+    
