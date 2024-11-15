@@ -1,59 +1,66 @@
-{% extends 'flash_base.html'%}
+{% extends 'flash_base.html' %}
+
 {% block title %}
-{{eatery.name}} Menu
+{{ eatery.name }} Menu
 {% endblock %}
 
 {% block content %}
-<h1>{{eatery.name}} Menu</h1>
-<div>
-    <a href=" {{ url_for('view_cart_page')}}">View Cart</a>
+<div class="container mt-4">
+    <h1 class="mb-4">{{ eatery.name }} Menu</h1>
+    <div class="mb-3">
+        <a href="{{ url_for('view_cart_page') }}" class="btn btn-primary">
+            <i class="bi bi-cart"></i> View Cart
+        </a>
+    </div>
+    <h3 class="mb-4">What would you like to have today?</h3>
+    <form method="POST">
+        {{ menuform.hidden_tag() }}
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for item_form in menuform.items %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            {% if item_form.item_name.data is string %}
+                            {{ item_form.item_name.data }}
+                            {% else %}
+                            {{ item_form.item_name.data._value() }}
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if item_form.item_description.data is string %}
+                            {{ item_form.item_description.data }}
+                            {% else %}
+                            {{ item_form.item_description.data._value() }}
+                            {% endif %}
+                        </p>
+                        <p class="card-text">
+                            <strong>Price: </strong>
+                            {% if item_form.item_price.data is number %}
+                            ₹{{ "%.2f"|format(item_form.item_price.data) }}
+                            {% else %}
+                            ₹{{ "%.2f"|format(item_form.item_price.data._value()|float) }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        {% if item_form.item_id.data is not none %}
+                        <button type="submit" name="add_to_cart" value="{{ item_form.item_id.data._value() }}"
+                            id="items-{{ loop.index0 }}-add_to_cart" class="btn btn-success w-100">
+                            <i class="bi bi-plus-circle"></i> Add to Cart
+                        </button>
+                        {% else %}
+                        <button type="submit" name="add_to_cart" value="{{ item_form.item_id.data }}"
+                            id="items-{{ loop.index0 }}-add_to_cart" class="btn btn-success w-100">
+                            <i class="bi bi-plus-circle"></i> Add to Cart
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
 </div>
-<h3>What would you like to have today?</h3>
-<form method="POST">
-    {{menuform.hidden_tag()}}
-
-    {% for item_form in menuform.items %}
-    <div>
-        <label for="items-{{ loop.index0 }}-item_name">Item Name:</label>
-        {% if item_form.item_name.data is string %}
-        <input value="{{ item_form.item_name.data }}" type="text" id="items-{{ loop.index0 }}-item_name"
-            name="items-{{ loop.index0 }}-item_name" readonly>
-        {% else %}
-        <input value="{{ item_form.item_name.data._value() }}" type="text" id="items-{{ loop.index0 }}-item_name"
-            name="items-{{ loop.index0 }}-item_name" readonly>
-        {% endif %}
-
-        <label for="items-{{ loop.index0 }}-item_description">Description:</label>
-        {% if item_form.item_description.data is string %}
-        <input type="text" id="items-{{ loop.index0 }}-item_description" name="items-{{ loop.index0 }}-item_description"
-            value="{{ item_form.item_description.data }}" readonly>
-        {% else %}
-        <input type="text" id="items-{{ loop.index0 }}-item_description" name="items-{{ loop.index0 }}-item_description"
-            value="{{ item_form.item_description.data._value() }}" readonly>
-        {% endif %}
-
-        <label for="items-{{ loop.index0 }}-item_price">Price:</label>
-        {% if item_form.item_price.data is number %}
-        <input type="text" id="items-{{ loop.index0 }}-item_price" name="items-{{ loop.index0 }}-item_price"
-            value="{{ item_form.item_price.data }}" readonly>
-        {% else %}
-        <input type="text" id="items-{{ loop.index0 }}-item_price" name="items-{{ loop.index0 }}-item_price"
-            value="{{ item_form.item_price.data._value() }}" readonly>
-        {% endif %}
-
-        {% if item_form.item_id.data is not none %}
-        <button type="submit" name="add_to_cart" value="{{ item_form.item_id.data._value() }}"
-            id="items-{{ loop.index0 }}-add_to_cart">
-            Add to Cart
-        </button>
-        {% else %}
-        <button type="submit" name="add_to_cart" value="{{ item_form.item_id.data }}"
-            id="items-{{ loop.index0 }}-add_to_cart">
-            Add to Cart
-        </button>
-        {% endif %}
-        <br>
-        <br>
-        {% endfor %}
-</form>
 {% endblock %}

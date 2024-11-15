@@ -1,13 +1,29 @@
 {% extends 'base.html' %}
+
 {% block title %}
 Home page
 {% endblock %}
 
 {% block eatery_list %}
-Choose an eatery to order from :
-<ul>
-    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Food King')}}">Food King</a></li>
-    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Sub Spot')}}">Sub Spot</a></li>
-    <li><a href="{{ url_for('eatery_home_page', eatery_name ='Ice N Spice')}}">Ice N Spice</a></li>
-</ul>
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <h2 class="mb-4">Choose an eatery to order from:</h2>
+      <div class="list-group">
+        <a href="{{ url_for('eatery_home_page', eatery_name='Food King') }}"
+          class="list-group-item list-group-item-action">
+          Food King
+        </a>
+        <a href="{{ url_for('eatery_home_page', eatery_name='Sub Spot') }}"
+          class="list-group-item list-group-item-action">
+          Sub Spot
+        </a>
+        <a href="{{ url_for('eatery_home_page', eatery_name='Ice N Spice') }}"
+          class="list-group-item list-group-item-action">
+          Ice N Spice
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
