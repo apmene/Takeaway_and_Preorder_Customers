@@ -221,30 +221,39 @@ class Cart():
             raise ValidationError('Please choose all items from the same eatery!')
 
 class Eatery():
-    def __init__(self,name,code=None,description=None,working_hours=None,contact_details=None,home_page_pic_name=None):
+    def __init__(self,name,manager_name,phone_number,email_id,username,description,working_hours,code = None,password=None,password_hash=None,user_id=None):
         self.name = name
+        self.manager_name = manager_name
+        self.phone_number = phone_number
+        self.email_id = email_id
+        self.username = username
+        self.password_hash = password_hash or bcrypt.generate_password_hash(password) 
+        self.user_id = user_id
         self.code = code
         self.description = description
         self.working_hours = working_hours
-        self.contact_details = contact_details
-        self.home_page_pic_name = home_page_pic_name
-    
-    
-    def save_to_database(self):
-        db.eatery.insert_one({
-            "name":self.name,
-            "code":self.code,
-            "description" : self.description,
-            "working_hours" : self.working_hours,
-            "contact_details" : self.contact_details,
-            "home_page_pic_name" : self.home_page_pic_name  
-        })
+        self.home_page_pic_name = self.get_home_page_pic_name(name = self.name)
 
     @staticmethod
     def find_by_name(name):
         eatery_data = db.eatery.find_one({"name": name})
         if eatery_data:
-            return Eatery(name=eatery_data['name'],code=eatery_data['code'],description= eatery_data['description'],working_hours= eatery_data['working_hours'],contact_details=eatery_data['contact_details'],home_page_pic_name = eatery_data['home_page_pic_name'])
+            return Eatery(name=eatery_data['name'],
+                          manager_name = eatery_data['manager_name'],
+                          phone_number=eatery_data['phone_number'],
+                          email_id = eatery_data['email_id'],
+                          username = eatery_data['username'],
+                          password_hash=eatery_data['password'],
+                          working_hours=eatery_data['working_hours'],
+                          description= eatery_data['description'],
+                          user_id = str(eatery_data['_id']))
         else:
             return None
     
+    @staticmethod
+    def get_home_page_pic_name(name):
+        words = name.split(" ")
+        #pic_name = "".join(words)
+        pic_name = "_".join(words)
+        pic_name += ".jpg"
+        return pic_name
