@@ -212,7 +212,8 @@ class Cart():
             "item_details" : self.items_to_list(),
             "eatery_name" : eatery_name,
             "mode_of_payment" : self.mode_of_payment,
-            "grand_total" : self.grand_total
+            "grand_total" : self.grand_total,
+            "status":"pending"
         })
 
     def validate_eatery(self):
