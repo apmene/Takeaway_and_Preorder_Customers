@@ -1,27 +1,50 @@
 {% extends 'base.html' %}
 
 {% block title %}
-Home page
+Home Page
 {% endblock %}
 
 {% block eatery_list %}
 <div class="container mt-5">
-  <div class="row">
-    <div class="col-md-8 offset-md-2">
-      <h2 class="mb-4">Choose an eatery to order from:</h2>
-      <div class="list-group">
-        <a href="{{ url_for('eatery_home_page', eatery_name='Food King') }}"
-          class="list-group-item list-group-item-action">
-          Food King
-        </a>
-        <a href="{{ url_for('eatery_home_page', eatery_name='Sub Spot') }}"
-          class="list-group-item list-group-item-action">
-          Sub Spot
-        </a>
-        <a href="{{ url_for('eatery_home_page', eatery_name='Ice N Spice') }}"
-          class="list-group-item list-group-item-action">
-          Ice N Spice
-        </a>
+  <div class="row justify-content-center">
+    <div class="col-12">
+      <h2 class="mb-4 text-center">Choose an Eatery to Order From:</h2>
+      <div class="row">
+        <!-- Eatery 1 -->
+        <div class="col-md-6 col-lg-4 mb-4">
+          <a href="{{ url_for('eatery_home_page', eatery_name='Food King') }}" class="text-decoration-none">
+            <div class="card h-100">
+              <img src="/static/images/food-king.jpg" class="card-img-top img-fluid" alt="Food King">
+              <div class="card-body text-center">
+                <h5 class="card-title">Food King</h5>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Eatery 2 -->
+        <div class="col-md-6 col-lg-4 mb-4">
+          <a href="{{ url_for('eatery_home_page', eatery_name='Sub Spot') }}" class="text-decoration-none">
+            <div class="card h-100">
+              <img src="/static/images/sub-spot.jpg" class="card-img-top img-fluid" alt="Sub Spot">
+              <div class="card-body text-center">
+                <h5 class="card-title">Sub Spot</h5>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Eatery 3 -->
+        <div class="col-md-6 col-lg-4 mb-4">
+          <a href="{{ url_for('eatery_home_page', eatery_name='Ice N Spice') }}" class="text-decoration-none">
+            <div class="card h-100">
+              <img src="/static/images/ice-n-spice.jpg" class="card-img-top img-fluid" alt="Ice N Spice">
+              <div class="card-body text-center">
+                <h5 class="card-title">Ice N Spice</h5>
+              </div>
+            </div>
+          </a>
+        </div>
       </div>
     </div>
   </div>

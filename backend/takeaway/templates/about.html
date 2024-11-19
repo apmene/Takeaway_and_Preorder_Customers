@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OOPs Group 3 Takeaway Division</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .highlight {
+            background-color: #007bff;
+            color: #fff;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23000000"><text x="50%" y="50%" font-size="16" font-weight="bold" text-anchor="middle" dy=".35em">3</text></svg>') 12 12, auto;
+        }
+    </style>
 </head>
 <body>
     <div class="container mt-5">
@@ -14,19 +25,27 @@
                 <div class="card shadow">
                     <div class="card-body">
                         <h1 class="card-title text-center mb-4">OOPs Group 3 Takeaway Division</h1>
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item">Aditya Mene</li>
-                            <li class="list-group-item">Manan Nandha</li>
-                            <li class="list-group-item">Soham Dambalkar</li>
-                            <li class="list-group-item">Rig Mahajan</li>
-                            <li class="list-group-item">Arnav Bajaj</li>
-                            <li class="list-group-item">Arnav Rustagi</li>
-                            <li class="list-group-item">Vidhi Bhutani</li>
-                            <li class="list-group-item">Debanjanaa Kundu</li>
-                            <li class="list-group-item">Viyom Gupta</li>
-                            <li class="list-group-item">Divyam Gupta</li>
-                            <li class="list-group-item">Aryan Bethmangalkar</li>
-                        </ul>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Aditya Mene</td><td>2023A7PS046<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Manan Nandha</td><td>2023A7PS033<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Soham Dambalkar</td><td>2023A7PS034<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Rig Mahajan</td><td>2023A7PS039<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Arnav Bajaj</td><td>2023A7PS037<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Arnav Rustagi</td><td>2023A7PS040<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Vidhi Bhutani</td><td>2023A7PS023<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Debanjanaa Kundu</td><td>2023A7PS039<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Viyom Gupta</td><td>2023A7PS041<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Divyam Gupta</td><td>2023A7PS042<span class="highlight">3</span>G</td></tr>
+                                <tr><td>Aryan Bethmangalkar</td><td>2023A7PS043<span class="highlight">3</span>G</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
