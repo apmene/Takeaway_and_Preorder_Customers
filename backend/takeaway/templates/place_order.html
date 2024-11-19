@@ -1,0 +1,53 @@
+{% extends 'flash_base.html' %}
+
+{% block title %}Place Order{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">Summary</h1>
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <form method="POST">
+            <h2 class="text-center mb-3">Your Cart</h2>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Eatery Name</th>
+                            <th>Item Price</th>
+                            <th>Item Quantity</th>
+                            <th>Item Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item, quantity in cart.items.items() %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.eatery }}</td>
+                            <td>{{ item.unit_price }}</td>
+                            <td>{{ quantity }}</td>
+                            <td>{{ item.total_price(quantity=quantity) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-end mb-3">
+                <strong>Grand Total: {{ cart.grand_total }} Rs.</strong>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">{{ form.mode_of_payment.label }}</label>
+                <div>
+                    {% for subfield in form.mode_of_payment %}
+                    <div class="form-check">
+                        {{ subfield(class="form-check-input") }}
+                        <label class="form-check-label">{{ subfield.label.text }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

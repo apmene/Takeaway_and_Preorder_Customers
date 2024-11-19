@@ -1,30 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>
-        {% block title %}
-
-        {% endblock %}
-    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - Takeaway and Preorder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-
 <body>
-    <header>
-        <h1>Welcome to Takeaway and Preorder!</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url_for('register_page') }}">Sign Up</a></li>
-                <li><a href="{{url_for('login_page')}}">Sign In</a></li>
-            </ul>
-        </nav>
+    <header class="bg-primary text-white py-3">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="mb-0">Welcome to Takeaway and Preorder!</h1>
+                </div>
+                <div class="col-md-6">
+                    <nav>
+                        <ul class="nav justify-content-end">
+                            <li class="nav-item">
+                                <a class="nav-link text-white" href="{{ url_for('register_page') }}">Sign Up</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" href="{{ url_for('login_page') }}">Sign In</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
     </header>
-    {% block content %}
 
-    {% endblock %}
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
 
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

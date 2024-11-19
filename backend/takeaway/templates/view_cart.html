@@ -1,0 +1,57 @@
+{% extends 'flash_base.html' %}
+
+{% block title %}View Cart{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1 class="text-center mb-4">Your Cart</h1>
+  <form method="POST">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead class="table-primary">
+          <tr>
+            <th>Item Name</th>
+            <th>Eatery Name</th>
+            <th>Item Price</th>
+            <th>Item Quantity</th>
+            <th>Item Total Price</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item, quantity in cart.items.items() %}
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.eatery }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ quantity }}</td>
+            <td>{{ item.total_price(quantity=quantity) }}</td>
+            <td>
+              <div class="btn-group" role="group">
+                <button type="submit" name="remove" value="{{ item.item_id }}" id="items-{{ loop.index0 }}-remove" class="btn btn-danger btn-sm">
+                  Remove
+                </button>
+                <button type="submit" name="plus" value="{{ item.item_id }}" id="items-{{ loop.index0 }}-plus" class="btn btn-success btn-sm">
+                  +
+                </button>
+                <button type="submit" name="minus" value="{{ item.item_id }}" id="items-{{ loop.index0 }}-minus" class="btn btn-warning btn-sm">
+                  -
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-end mb-3">
+      <h4>Grand Total: {{ cart.grand_total }} Rs.</h4>
+    </div>
+    <div class="text-center">
+      <button type="submit" name="proceed" value="proceed" class="btn btn-primary btn-lg">
+        Proceed to Order
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

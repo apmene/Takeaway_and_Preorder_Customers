@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField,PasswordField,SubmitField
-from wtforms.validators import Length, EqualTo, DataRequired, ValidationError
+from wtforms import StringField,PasswordField,SubmitField,IntegerField, RadioField, HiddenField, FieldList, FormField,FloatField
+from wtforms.validators import Length, EqualTo, DataRequired, ValidationError,NumberRange
 from takeaway.models import User
 
 class RegisterForm(FlaskForm):
@@ -40,3 +40,24 @@ class PasswordResetForm(FlaskForm):
     password1 = PasswordField(label="New Password : ", validators=[Length(min = 2),DataRequired()])
     password2 = PasswordField(label="Confirm New Password : ", validators=[EqualTo('password1'), DataRequired()])
     submit = SubmitField(label="Save Changes")
+
+class ItemForm(FlaskForm):
+    item_name = StringField(label='Item Name', validators=[DataRequired()], render_kw={'readonly': True})
+    item_price = FloatField(label='item price', validators=[DataRequired()], render_kw={'readonly': True})
+    item_id = HiddenField(label='item id',validators=[DataRequired()])
+    item_description = StringField(label='item description', validators=[DataRequired()], render_kw={'readonly':True})
+    item_eatery = HiddenField(label="item eatery", validators=[DataRequired()])
+
+class MenuForm(FlaskForm):
+    items = FieldList(FormField(ItemForm), min_entries=0)
+
+    def clear_items(self):
+        while len(self.items) > 0:
+            self.items.pop_entry()
+            
+class CartOrderForm(FlaskForm):
+    mode_of_payment=RadioField(label='Choose method of payment : ', choices=[('cash','Cash'), ('debit_card','Debit Card'),('swd_pay','SWDPay'),('upi','UPI')], validators = [DataRequired()])
+    submit = SubmitField(label='Place Order')
+    back_to_cart = SubmitField(label='Back to Cart')
+
+    
