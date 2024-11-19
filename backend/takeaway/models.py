@@ -222,7 +222,7 @@ class Cart():
             raise ValidationError('Please choose all items from the same eatery!')
 
 class Eatery():
-    def __init__(self,name,manager_name,phone_number,email_id,username,description,working_hours,code = None,password=None,password_hash=None,user_id=None):
+    def __init__(self,name,manager_name,phone_number,email_id,username,description,working_hours,code = None,password=None,password_hash=None,user_id=None, location = None):
         self.name = name
         self.manager_name = manager_name
         self.phone_number = phone_number
@@ -234,6 +234,7 @@ class Eatery():
         self.description = description
         self.working_hours = working_hours
         self.home_page_pic_name = self.get_home_page_pic_name(name = self.name)
+        self.location = location
 
     @staticmethod
     def find_by_name(name):
@@ -247,6 +248,7 @@ class Eatery():
                           password_hash=eatery_data['password'],
                           working_hours=eatery_data['working_hours'],
                           description= eatery_data['description'],
+                          location = eatery_data['location'],
                           user_id = str(eatery_data['_id']))
         else:
             return None
